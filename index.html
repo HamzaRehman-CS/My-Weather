@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Outfit:wght@200;300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="theme-default">
+  <!-- Dynamic Atmospheric Weather Animation Container -->
+  <div id="weather-ambient-bg" class="ambient-bg"></div>
+  <div id="weather-anim-viewport" class="anim-viewport">
+    <!-- Active weather animations (Sun, Rain, Clouds, Storm, Snow) will be injected here -->
+  </div>
+  <div id="weather-landscape-viewport" class="landscape-viewport">
+    <svg class="landscape-ground" viewBox="0 0 1440 150" preserveAspectRatio="none">
+      <defs>
+        <!-- Gradients for Earth soil and Grass hills -->
+        <linearGradient id="earthGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#452915" />
+          <stop offset="100%" stop-color="#1f1107" />
+        </linearGradient>
+        <linearGradient id="hillBackGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#0f3a30" />
+          <stop offset="100%" stop-color="#062e24" />
+        </linearGradient>
+        <linearGradient id="hillMidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#115e54" />
+          <stop offset="100%" stop-color="#064e3b" />
+        </linearGradient>
+        <linearGradient id="hillFrontGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#15803d" />
+          <stop offset="100%" stop-color="#14532d" />
+        </linearGradient>
+        
+        <!-- Reusable Pine Tree Element -->
+        <g id="pine-tree">
+          <rect x="-1.5" y="0" width="3" height="8" fill="#291303" />
+          <!-- Lower branches -->
+          <polygon points="0,-12 -8,-3 8,-3" fill="#0f4c3a" />
+          <!-- Mid branches -->
+          <polygon points="0,-17 -6,-8 6,-8" fill="#115e48" />
+          <!-- Top branches -->
+          <polygon points="0,-21 -4,-12 4,-12" fill="#10b981" />
+        </g>
+      </defs>
+
+      <!-- Back Hill (Distant Forest Green) -->
+      <path class="hill-grass-back" d="M0,60 Q300,10 600,50 T1200,40 T1440,60 L1440,150 L0,150 Z" fill="url(#hillBackGrad)" />
+      
+      <!-- Back Hill Trees (Scaled down) -->
+      <use href="#pine-tree" transform="translate(180, 52) scale(0.65)" />
+      <use href="#pine-tree" transform="translate(220, 42) scale(0.6)" />
+      <use href="#pine-tree" transform="translate(250, 48) scale(0.6)" />
+      <use href="#pine-tree" transform="translate(560, 45) scale(0.7)" />
+      <use href="#pine-tree" transform="translate(780, 43) scale(0.65)" />
+      <use href="#pine-tree" transform="translate(940, 40) scale(0.7)" />
+      
+      <!-- Middle Hill -->
+      <path class="hill-grass-mid" d="M0,80 Q450,30 900,90 T1440,75 L1440,150 L0,150 Z" fill="url(#hillMidGrad)" />
+      
+      <!-- Middle Hill Trees -->
+      <use href="#pine-tree" transform="translate(80, 75) scale(0.85)" />
+      <use href="#pine-tree" transform="translate(130, 72) scale(0.8)" />
+      <use href="#pine-tree" transform="translate(390, 68) scale(0.8)" />
+      <use href="#pine-tree" transform="translate(420, 62) scale(0.85)" />
+      <use href="#pine-tree" transform="translate(710, 78) scale(0.8)" />
+      <use href="#pine-tree" transform="translate(1120, 82) scale(0.9)" />
+      
+      <!-- Front Hill -->
+      <path class="hill-grass-front" d="M0,105 Q350,70 700,115 T1440,100 L1440,150 L0,150 Z" fill="url(#hillFrontGrad)" />
+
+      <!-- Front Hill Trees (Scaled full) -->
+      <use href="#pine-tree" transform="translate(40, 102)" />
+      <use href="#pine-tree" transform="translate(290, 88)" />
+      <use href="#pine-tree" transform="translate(330, 92)" />
+      <use href="#pine-tree" transform="translate(640, 110)" />
+      <use href="#pine-tree" transform="translate(1010, 102)" />
+      <use href="#pine-tree" transform="translate(1250, 98)" />
+      
+      <!-- Snowy Layer (hidden by opacity: 0 default) -->
+      <path class="hill-snow" d="M0,60 Q300,10 600,50 T1200,40 T1440,60 L1440,150 L0,150 Z" />
+      <path class="hill-snow" d="M0,80 Q450,30 900,90 T1440,75 L1440,150 L0,150 Z" />
+      <path class="hill-snow" d="M0,105 Q350,70 700,115 T1440,100 L1440,150 L0,150 Z" />
+      
+      <!-- Earth Base -->
+      <path class="hill-earth" d="M0,125 Q500,115 1000,135 T1440,125 L1440,150 L0,150 Z" fill="url(#earthGrad)" />
+    </svg>
+  </div>
+
+  <main class="app-container">
+    <!-- Search Bar Section -->
+    <header class="search-header">
+      <div class="logo">
+        <span class="logo-accent">My</span> Weather
+      </div>
+      <form id="search-form" class="search-form">
+        <div class="search-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="search-input" placeholder="Search global cities..." autocomplete="off" required>
+          <div id="search-suggestions" class="search-suggestions hidden"></div>
+        </div>
+        <button type="submit" class="btn-search" aria-label="Search city">Search</button>
+        <button type="button" id="btn-location" class="btn-location" aria-label="Use current location">
+          <svg class="location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </form>
+    </header>
+
+    <!-- Error Display (Hidden by default) -->
+    <div id="error-card" class="error-card hidden">
+      <div class="error-content">
+        <div class="error-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <div class="error-text">
+          <h3 id="error-title">City Not Found</h3>
+          <p id="error-message">We couldn't find details for that location. Please double-check spelling and try again.</p>
+        </div>
+        <button id="error-close" class="btn-error-close">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <div id="weather-dashboard" class="dashboard-grid hidden">
+      
+      <!-- Primary Weather Info Card -->
+      <section class="card main-weather-card">
+        <div class="location-info">
+          <h1 id="location-name">--</h1>
+          <p id="current-date">--</p>
+        </div>
+        <div class="weather-focus">
+          <div class="temperature-container">
+            <span id="current-temp" class="temp-val">--</span><span class="temp-unit">°</span>
+          </div>
+          <div class="weather-icon-wrapper" id="primary-weather-icon">
+            <!-- Active static-fallback or small dynamic SVG icon will be placed here -->
+          </div>
+        </div>
+        <div class="condition-info">
+          <h2 id="weather-description">--</h2>
+          <p id="temp-range">H: --° &nbsp; L: --°</p>
+        </div>
+      </section>
+
+      <!-- Key Weather Stats Grid -->
+      <section class="stats-grid">
+        <!-- Apparent Temperature (Feels Like) -->
+        <div class="card stat-card">
+          <div class="stat-header">
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>
+            <span>Feels Like</span>
+          </div>
+          <div class="stat-value"><span id="feels-like-temp">--</span>°</div>
+          <div class="stat-footer" id="feels-like-desc">Similar to actual temperature.</div>
+        </div>
+
+        <!-- Humidity -->
+        <div class="card stat-card">
+          <div class="stat-header">
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            <span>Humidity</span>
+          </div>
+          <div class="stat-value"><span id="humidity-val">--</span>%</div>
+          <div class="stat-footer" id="humidity-desc">The dew point is --° right now.</div>
+        </div>
+
+        <!-- Wind -->
+        <div class="card stat-card">
+          <div class="stat-header">
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg>
+            <span>Wind</span>
+          </div>
+          <div class="stat-value"><span id="wind-speed">--</span> <span class="stat-unit">km/h</span></div>
+          <div class="stat-footer" id="wind-direction">Direction: --</div>
+        </div>
+
+        <!-- Pressure -->
+        <div class="card stat-card">
+          <div class="stat-header">
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Pressure</span>
+          </div>
+          <div class="stat-value"><span id="pressure-val">--</span> <span class="stat-unit">hPa</span></div>
+          <div class="stat-footer" id="pressure-desc">Standard atmospheric conditions.</div>
+        </div>
+      </section>
+
+      <!-- Hourly Forecast Card -->
+      <section class="card hourly-forecast-card">
+        <h3 class="section-title">Hourly Forecast</h3>
+        <div class="hourly-timeline" id="hourly-timeline">
+          <!-- Hour cards will be dynamically added here -->
+        </div>
+      </section>
+
+      <!-- Daily 7-Day Forecast Card -->
+      <section class="card daily-forecast-card">
+        <h3 class="section-title">7-Day Forecast</h3>
+        <div class="daily-list" id="daily-list">
+          <!-- Day rows will be dynamically added here -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Initial Loading State -->
+    <div id="loading-spinner" class="loading-container">
+      <div class="loader">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+      </div>
+      <p class="loading-text">Fetching live meteorological data...</p>
+    </div>
+
+    <!-- Footer Credits -->
+    <footer class="app-footer">
+      <p>Created by <span class="footer-author">Hamza Rahman</span></p>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
